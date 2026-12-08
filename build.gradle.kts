@@ -77,7 +77,8 @@ allprojects {
         compileKotlin {
             compilerOptions.jvmTarget.set(JvmTarget.JVM_25)
             compilerOptions.javaParameters = true
-            compilerOptions.languageVersion.set(KotlinVersion.KOTLIN_2_0)
+            // Kotlin 2.5 系は言語バージョン 2.0 をサポートしない (2.2 も非推奨) ため 2.3 を指定する
+            compilerOptions.languageVersion.set(KotlinVersion.KOTLIN_2_3)
         }
         compileTestKotlin {
             compilerOptions.jvmTarget.set(JvmTarget.JVM_25)
