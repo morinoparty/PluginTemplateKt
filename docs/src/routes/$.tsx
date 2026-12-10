@@ -4,6 +4,7 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layo
 import { Suspense, use } from "react";
 
 import { useMDXComponents } from "@/components/mdx";
+import { PageActions } from "@/components/page-actions";
 import { baseOptions } from "@/lib/layout.shared";
 import { appName } from "@/lib/shared";
 import { docs, source } from "@/lib/source";
@@ -47,6 +48,7 @@ function Content({ path }: { path: string }) {
         <DocsPage toc={toc} tableOfContent={{ style: "clerk" }}>
             <DocsTitle>{page.title}</DocsTitle>
             <DocsDescription>{page.description}</DocsDescription>
+            <PageActions path={path} />
             <DocsBody>
                 <MDX components={useMDXComponents()} />
             </DocsBody>
