@@ -52,38 +52,25 @@ morinoparty の Minecraft プラグインテンプレートです。Paper / Velo
 
 GitHub の "Use this template" ボタンからリポジトリを作成するか、クローンしてください。
 
-### 2. プロジェクト名の変更
+### 2. テンプレートの初期化
 
-テンプレートのプレースホルダーを自分のプラグイン名に一括置換します。
+プラグイン名やパッケージ名、リポジトリの URL などを、新しいプラグインのものに置き換えます。
+手順は [`TEMPLATE_SETUP.md`](TEMPLATE_SETUP.md) にまとめてあります。次のプロンプトの値を書き換えて、Claude Code などの AI エージェントに渡してください。
 
-```bash
-# 例: "PluginName" を "MyPlugin" に変更する場合
+```text
+TEMPLATE_SETUP.md の手順に従って、このリポジトリを新しいプラグイン用に初期化してください。
 
-# 1. settings.gradle.kts のルートプロジェクト名
-#    rootProject.name = "MyPlugin"
+- プラグイン名: MyPlugin
+- グループ: com.example
+- GitHub リポジトリ: example/MyPlugin
+- 説明: A home teleport plugin
+- 作者: Alice <alice@example.com>
+- Modrinth の URL: なし
 
-# 2. パッケージ名の変更
-#    party.morino.pluginname → party.morino.myplugin
-#    ディレクトリ名も合わせてリネーム
-#    common/build.gradle.kts の basePackage も合わせて変更 (BuildConstants の生成先)
-
-# 3. クラス名の変更
-#    PluginName → MyPlugin
-#    PluginNameLoader / PluginNameBootstrap → MyPluginLoader / MyPluginBootstrap
-#    PluginNameAPI → MyPluginAPI
-#    PluginNameCommon → MyPluginCommon
-
-# 4. 設定ファイルの更新
-#    - paper/build.gradle.kts: paperPluginYaml (main / bootstrapper / loader のクラスパス、website)
-#    - velocity/build.gradle.kts: velocityPluginJson (id / main / description / authors)
-#    - .agent/rules/: プロジェクト名、リポジトリ URL (CLAUDE.md / AGENTS.md は task agent で生成)
-#    - docs/src/lib/shared.ts: サイト名、GitHub リポジトリ、Modrinth URL
-#    - docs/src/routes/__root.tsx: <title> と description
-#    - docs/content/docs/meta.json: title (llms.txt の見出し)
-#    - .github/workflows/preview.yml: PROJECT_NAME
-#    - .github/workflows/upload.yml: JAR ファイル名
-#    - game-test/scenarios/hello.json: コマンド名と期待するメッセージ
+足りない情報や判断に迷う点があれば、推測せずに質問してください。
 ```
+
+手作業で進める場合も、`TEMPLATE_SETUP.md` の手順に沿って置き換えてください。このファイルは初期化の最後に削除します。
 
 ### 3. AI エージェント向け指示ファイルの生成
 
@@ -148,34 +135,6 @@ task docs:build   # pnpm install + pnpm build
 ドキュメントはサイトのルート (`BASE_PATH` 直下) に配置され、トップページがそのままドキュメントの最初のページになります。
 サブパスに配置する場合は `BASE_PATH` を指定してビルドします (例: `BASE_PATH=/PluginName/abc1234/docs pnpm build`)。
 Dokka の API ドキュメントは `./gradlew dokkaGenerate` で `docs/public/dokka` に出力され、ビルド時に `docs/out/dokka` にコピーされます。
-
-## 初期化チェックリスト
-
-テンプレートから新しいプラグインを作成する際に行うべき作業の一覧です。
-
-- [ ] リポジトリ名を変更
-- [ ] `settings.gradle.kts` の `rootProject.name` を変更
-- [ ] パッケージ名 `party.morino.pluginname` を変更
-- [ ] `common/build.gradle.kts` の `basePackage` をパッケージ名に合わせて変更
-- [ ] ソースディレクトリ名をパッケージ名に合わせてリネーム
-- [ ] クラス名 (`PluginName`, `PluginNameLoader`, `PluginNameBootstrap`, `PluginNameAPI`, `PluginNameCommon`) を変更
-- [ ] `paper/build.gradle.kts` の `paperPluginYaml` (main / bootstrapper / loader のクラスパス、website) を変更
-- [ ] `velocity/build.gradle.kts` の `velocityPluginJson` (id / main / description / authors) を変更
-- [ ] `.agent/rules/` のプロジェクト説明とリポジトリ URL を変更し、`task agent` で `CLAUDE.md` / `AGENTS.md` を生成
-- [ ] `docs/src/lib/shared.ts` のサイト名 (`appName`)、GitHub リポジトリ (`gitConfig`)、`modrinthUrl` を変更
-- [ ] `docs/src/routes/__root.tsx` の `title` / `description` を変更
-- [ ] `docs/content/docs/meta.json` の `title` と `docs/content/docs/` の本文を変更
-- [ ] `docs/package.json` の `name` を変更
-- [ ] `.github/workflows/preview.yml` の `PROJECT_NAME` を変更
-- [ ] `.github/workflows/upload.yml` の JAR ファイル名を変更
-- [ ] `game-test/scenarios/hello.json` をプラグインのコマンドに合わせて変更
-- [ ] GitHub リポジトリの Settings で GitHub Pages を有効化 (Source は GitHub Actions。公開パスは `deploy_docs.yml` が Pages の設定から取得するため、カスタムドメインの有無で設定を変える必要はない)
-- [ ] GitHub リポジトリの Secrets に S3 認証情報を設定 (プレビュー機能を使う場合)
-- [ ] プレビュー (`preview.yml`) が使う S3 の Organization Secrets (`MORINOPARTY_CI_` から始まる) をリポジトリから参照できるようにする: `MORINOPARTY_CI_AWS_ACCESS_KEY_ID`、`MORINOPARTY_CI_AWS_SECRET_ACCESS_KEY`、`MORINOPARTY_CI_AWS_REGION`、`MORINOPARTY_CI_S3_ENDPOINT`、`MORINOPARTY_CI_S3_UPLOAD_BUCKET`、`MORINOPARTY_CI_S3_PUBLIC_URL` (PR コメントに載せる公開 URL のベース)
-- [ ] GitHub リポジトリの Secrets に `GRADLE_ENCRYPTION_KEY` を設定 (CI で configuration cache を使う場合、任意)
-- [ ] 不要な初期サンプルコード (`ExampleCommand`) を削除
-- [ ] `config/spotless/license-header.kt` の著者名を変更し、`task license` でヘッダーを付け直す
-- [ ] Orca を使う場合は、リポジトリ設定の Setup Script を設定 (ドキュメントの「Orca のセットアップ」を参照)
 
 ## Task コマンド一覧
 

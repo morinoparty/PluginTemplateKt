@@ -4,7 +4,7 @@ export const docsRoute = "/";
 
 export const gitConfig = {
     user: "morinoparty",
-    repo: "PluginName",
+    repo: "PluginTemplateKt",
     branch: "main",
 };
 
