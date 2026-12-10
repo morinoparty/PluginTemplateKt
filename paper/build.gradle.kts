@@ -106,7 +106,7 @@ sourceSets.main {
         paperPluginYaml {
             name = rootProject.name
             version = project.version.toString()
-            website = "https://github.com/morinoparty/PluginName"
+            website = "https://github.com/morinoparty/PluginTemplateKt"
             main = "$group.pluginname.paper.PluginName"
             bootstrapper = "$group.pluginname.paper.PluginNameBootstrap"
             loader = "$group.pluginname.paper.PluginNameLoader"

@@ -18,16 +18,23 @@ description: テンプレートからプラグインを作成し、ビルドし�
 
 ## プロジェクト名の変更
 
-GitHub の "Use this template" ボタンからリポジトリを作成したあと、プレースホルダーを自分のプラグイン名に置き換えます。
-主な変更箇所は次のとおりです。詳細なチェックリストはリポジトリの `README.md` を参照してください。
+GitHub の "Use this template" ボタンからリポジトリを作成したあと、プラグイン名やパッケージ名、リポジトリの URL などを新しいプラグインのものに置き換えます。
+手順はリポジトリ直下の `TEMPLATE_SETUP.md` にまとめてあります。次のプロンプトの値を書き換えて、Claude Code などの AI エージェントに渡してください。
 
-- `settings.gradle.kts` の `rootProject.name`
-- パッケージ名 `party.morino.pluginname` とソースディレクトリ名
-- `common/build.gradle.kts` の `basePackage` (BuildConstants の生成先)
-- クラス名 `PluginName` / `PluginNameLoader` / `PluginNameBootstrap` など
-- `paper/build.gradle.kts` の `paperPluginYaml` (main / bootstrapper / loader のクラスパス、website)
-- `velocity/build.gradle.kts` の `velocityPluginJson` (id / main など)
-- ドキュメントサイトのサイト名と GitHub URL (`docs/src/lib/shared.ts` など。[ドキュメントサイト](/development/docs-site) を参照)
+```text
+TEMPLATE_SETUP.md の手順に従って、このリポジトリを新しいプラグイン用に初期化してください。
+
+- プラグイン名: MyPlugin
+- グループ: com.example
+- GitHub リポジトリ: example/MyPlugin
+- 説明: A home teleport plugin
+- 作者: Alice <alice@example.com>
+- Modrinth の URL: なし
+
+足りない情報や判断に迷う点があれば、推測せずに質問してください。
+```
+
+手作業で進める場合も、同じ手順に沿って置き換えてください。`TEMPLATE_SETUP.md` は初期化の最後に削除します。
 
 ## AI エージェント向け指示ファイルの生成
 

@@ -3,7 +3,7 @@
 - 別の作業があったとしても、できるだけすべてのファイルをステージングの対象とすること
 
 ## Repository
-- [PluginName](https://github.com/morinoparty/PluginName)
+- [PluginTemplateKt](https://github.com/morinoparty/PluginTemplateKt)
 
 ## 作業完了後の流れ
 
