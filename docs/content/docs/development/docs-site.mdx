@@ -32,6 +32,8 @@ CI (`check_pull_request.yml` の `docs` ジョブ) でも `pnpm check:ci` と `p
 | `content/docs/` | ドキュメント本文 (MDX) とサイドバーの構成 (`meta.json`) |
 | `src/routes/` | TanStack Start のルート (ドキュメントページ、検索インデックス、`llms.txt` など) |
 | `src/lib/shared.ts` | サイト名、GitHub リポジトリ、Modrinth の URL |
+| `src/lib/search.ts` | 検索の条件 (一致のさせ方と、除外する助詞) |
+| `src/lib/translations.ts` | fumadocs-ui の文言の日本語訳 |
 | `src/lib/source.ts` | Fumadocs のソースの定義と、サイドバーで使うアイコンの対応表 |
 | `src/styles/` | Tailwind CSS (fumadocs-ui) と Chlorophyll のデザイントークンの CSS |
 | `vite.config.ts` | Vite+ の設定 (プラグイン、プリレンダー、フォーマット、リント) |
@@ -61,6 +63,25 @@ import { Hammer, Rocket } from "lucide-react";
 
 const icons = { Hammer, Rocket };
 ```
+
+## 検索
+
+検索は、ビルド時に書き出したインデックスを使ってブラウザ内で行います。検索語から「の」「を」などの助詞を除き、次の順に検索して、最初に見つかった結果を表示します。
+
+1. すべての語を含むもの
+2. いずれかの語を含むもの
+3. 1 文字違いまでを許して、すべての語を含むもの (`BASE_PATH` のアンダースコアを省いて入力しても見つかる)
+
+条件を変える場合は、`src/lib/search.ts` を編集してください。
+
+## AI への質問
+
+各ページの上部には、次のボタンがあります。どちらも、表示中のページだけでなくドキュメント全体 (`llms-full.txt`) を対象とします。
+
+- **全文をコピー**: ドキュメントの全文を Markdown でコピーします。
+- **AI に質問**: ChatGPT や Claude などを、`llms-full.txt` の URL を含む質問文が入力された状態で開きます。
+
+AI サービスは `llms-full.txt` をインターネット経由で読み込むため、ローカルの開発サーバーでは内容を読み取れません。その場合は「全文をコピー」を使ってください。
 
 ## デザイン
 
