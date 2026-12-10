@@ -13,6 +13,9 @@ catalog:
 overrides:
     # 依存が参照する vite も Vite+ のコアに揃え、vite が二重に入らないようにする
     vite@*: "catalog:"
+    # fumadocs-ui が使う版を package.json の版に揃える
+    # 2 つの版が入ると、アイコンの SVG がプリレンダーとブラウザで食い違い、ハイドレーションに失敗する
+    lucide-react: "$lucide-react"
 
 peerDependencyRules:
     # vite-plus-core の版番号は各プラグインの peer 範囲 (vite ^8 など) に一致しないため許可する
