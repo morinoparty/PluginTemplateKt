@@ -43,7 +43,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build with Gradle
-        run: ./gradlew build -x test
+        run: ./gradlew build
 
       # PluginNameLoader (paper-plugin.yml) のライブラリは、Paper がサーバー起動時に Maven Central のミラー (Google) から取得する。
       # ミラーへの反映は Maven Central より遅れるため、未反映のバージョンが入ると起動できなくなる
