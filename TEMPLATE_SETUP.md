@@ -19,7 +19,7 @@ AI エージェントに渡すことを想定していますが、手作業で�
 | GitHub リポジトリ (`REPO`) | `example/MyPlugin` | はい | `所有者/リポジトリ名` |
 | 説明 | `A home teleport plugin` | はい | 英語の 1 文 |
 | 作者 | `Alice <alice@example.com>` | はい | ライセンスヘッダーと Velocity の `authors` に使う |
-| Modrinth の URL | `https://modrinth.com/plugin/myplugin` | いいえ | ない場合はドキュメントサイトのリンクを削除する |
+| Modrinth の URL | `https://modrinth.com/plugin/myplugin` | いいえ | ない場合はドキュメントサイトにリンクを表示しない |
 
 ## 1. 名前を一括で置き換える
 
@@ -60,7 +60,7 @@ done
 
 - `docs/src/lib/shared.ts`
   - `gitConfig` の `user` と `repo` を `REPO` に合わせる
-  - `modrinthUrl` を Modrinth の URL にする。ない場合は `modrinthUrl` と、それを使う `docs/src/lib/layout.shared.tsx` のリンクを削除する
+  - Modrinth の URL がある場合は、`modrinthUrl` に設定する。ない場合は `undefined` のままにする (リンクは表示されない)
 - `docs/src/routes/__root.tsx`: `description` を説明にする
 - `velocity/build.gradle.kts`: `velocityPluginJson` の `description` と `authors` を書き換える
 - `config/spotless/license-header.kt`: 作者を書き換え、`./gradlew spotlessApply` でヘッダーを付け直す
