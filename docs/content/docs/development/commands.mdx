@@ -1,0 +1,39 @@
+---
+title: Commands
+description: Cloud でのコマンドの登録と、Minecraft 26.4 でのフォールバック
+---
+
+# コマンドの登録
+
+Paper のコマンドは [Cloud](https://github.com/Incendo/cloud) で登録します。
+コマンドマネージャーは `PluginName#onEnableAsync` で `CommandManagerFactory.create` を呼んで作成し、`ExampleCommand` などのコマンドを登録します。
+コマンドの送信者はどのサーバーでも Paper の `CommandSourceStack` なので、コマンドの実装はサーバーのバージョンによって変える必要はありません。
+
+## サーバーのバージョンによる違い
+
+| Minecraft | コマンドマネージャー | 登録先 |
+|-----------|---------------------|--------|
+| 26.2 / 26.3 | `PaperCommandManager` | Paper のコマンド API (Brigadier) |
+| 26.4 | `LegacyPaperCommandManager` | Bukkit のコマンドマップ |
+
+cloud-paper 2.0.1 は、Minecraft 26.4 で削除された NMS クラス `net.minecraft.commands.synchronization.ArgumentTypeInfos` を初期化時に参照するため、26.4 では `PaperCommandManager` を作成できません。
+そこで `CommandManagerFactory` は起動時にこのクラスの有無を調べ、無い場合は Bukkit のコマンドマップに登録する `LegacyPaperCommandManager` を使います。
+このとき、送信者 (Bukkit の `CommandSender`) は `BukkitCommandSourceStack` で `CommandSourceStack` に包んでから渡します。
+フォールバックしたときは、サーバーのログに次の警告が出力されます。
+
+```text
+This server has no Brigadier argument type registry that Cloud supports. Registering commands through the Bukkit command map instead.
+```
+
+Bukkit のコマンドマップ経由では、Brigadier の引数の型 (クライアント側の補完や色分け) は使われません。
+
+## フォールバックの削除
+
+このフォールバックは、cloud-minecraft が Minecraft 26.4 に対応するまでの一時的なものです ([Incendo/cloud-minecraft#175](https://github.com/Incendo/cloud-minecraft/pull/175))。
+対応したリリースが出たら、`gradle/libs.versions.toml` の `cloudPaper` を更新し、`CommandManagerFactory` の `TODO` に従ってフォールバックと `BukkitCommandSourceStack` を削除してください。
+
+## テスト環境
+
+MockBukkit のユニットテストでは bootstrap が実行されず、Cloud のコマンドマネージャーも作成できません。
+そのため `PluginName` は、`PluginNameBootstrap.bootstrapped` が `false` のときはコマンドの登録を省略します。
+コマンドの動作は、実際のサーバーとクライアントを使う [In-game テスト](/development/game-test) で確認します。

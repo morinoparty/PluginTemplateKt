@@ -189,6 +189,8 @@ jobs:
           retention-days: 1
 
   # in-game テスト: fukurou で実際の Paper サーバーとクライアントを動かす
+  # fukurou の versions・setup・ui アクションは v3.0.1 のコミットに固定する。
+  # gradle/libs.versions.toml の fukurou (v3.0.1) と同じリリースにそろえること
   # 対象バージョンを解決する (paper-plugin.yml の apiVersion が 26.2 のため 26.2 以降。27.x が出たら上限を指定して 26.x に絞る)
   game-test-versions:
     needs: setup
@@ -196,23 +198,27 @@ jobs:
     outputs:
       matrix: ${{ steps.versions.outputs.matrix }}
     steps:
-      - uses: morinoparty/fukurou/versions@d2834e454bd6541db83bb646465f3ef565b0675c # v2.2.1
+      - uses: morinoparty/fukurou/versions@5c6d193e67962d17d47b8e5920f6759e1bcebb02 # v3.0.1
         id: versions
         with:
           minecraft-version: 26.2-
+          # Paper がまだ alpha のバージョン (26.4 など) も含める。game-test ジョブの PAPER_CHANNEL と同じ値にする
+          paper-channel: alpha
 
-  # build-gradle が作った JAR を使い、game-test/ のシナリオを実行する (Gradle のビルドをやり直さない)
+  # build-gradle が作った JAR を使い、paper/src/gameTest のテストを :paper:gameTest で実行する (プラグインはビルドし直さない)
   game-test:
     name: In-game test (Minecraft ${{ matrix.minecraft-version }})
     needs: [build-gradle, game-test-versions]
     runs-on: ubuntu-24.04
-    # 10 + N_reset x 1 分 (fukurou の docs/usage.md の "Estimating timeout-minutes" を参照)
-    timeout-minutes: 15
+    # Gradle でのテストのコンパイル ~3 分 + サーバーの起動とプレイヤーの参加 ~6 分 + テスト 1 件 ~1 分
+    # (fukurou の docs/usage.md の "Estimating timeout-minutes" を参照)
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         minecraft-version: ${{ fromJSON(needs.game-test-versions.outputs.matrix) }}
     steps:
+      # テストのソースと Gradle の設定を読むためにチェックアウトする
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -221,15 +227,52 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: gradle-artifacts
-          path: ./artifacts
+          path: ${{ runner.temp }}/artifacts
 
-      - uses: morinoparty/fukurou@d2834e454bd6541db83bb646465f3ef565b0675c # v2.2.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          accept-eula: "true" # Minecraft EULA に同意する: https://aka.ms/MinecraftEULA
+          distribution: 'temurin'
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      # Xvfb・xdotool・xmodmap・Mesa/lavapipe を入れ、PortableMC とアセットのキャッシュを戻す。
+      # lavapipe (Vulkan のソフトウェア描画) が無いと、GPU の無いランナーでは 26.4 以降のクライアントが起動できない
+      - id: fukurou
+        uses: morinoparty/fukurou/setup@5c6d193e67962d17d47b8e5920f6759e1bcebb02 # v3.0.1
+        with:
           minecraft-version: ${{ matrix.minecraft-version }}
-          suite: game-test/fukurou.yml
-          plugins-dir: artifacts/jars
-          plugins: "${{ env.PROJECT_NAME }}-paper-*.jar"
+
+      - name: Run the game tests
+        env:
+          MINECRAFT_VERSION: ${{ matrix.minecraft-version }}
+          OUT_DIR: ${{ runner.temp }}/fukurou-out
+          WORK_DIR: ${{ steps.fukurou.outputs.work-dir }}
+          JARS_DIR: ${{ runner.temp }}/artifacts/jars
+        run: |
+          # build-gradle ジョブの JAR (名前にコミットの SHA が入る) をテスト対象にする
+          plugin_jar="$(ls "$JARS_DIR"/${PROJECT_NAME}-paper-*.jar)"
+          # fukurou.acceptEula で Minecraft EULA (https://aka.ms/MinecraftEULA) に同意する
+          chmod +x ./gradlew
+          ./gradlew :paper:gameTest --no-daemon --console=plain \
+            -Pfukurou.acceptEula=true \
+            "-Pfukurou.minecraftVersion=$MINECRAFT_VERSION" \
+            -Pfukurou.paperChannel=alpha \
+            "-Pfukurou.plugin.pluginname=$plugin_jar" \
+            "-Pfukurou.outDir=$OUT_DIR" \
+            "-Pfukurou.workDir=$WORK_DIR"
+
+      # 1 バージョン = 1 artifact。中にサーバーごとの paper-<ver>-<label>/ が入る (game-test-site ジョブがまとめる)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fukurou-paper-${{ matrix.minecraft-version }}
+          path: ${{ runner.temp }}/fukurou-out
+          if-no-files-found: warn
+          retention-days: 1
 
   # 全バージョンの結果を 1 つのビューアーにまとめる (S3 へのアップロードは upload-s3 ジョブで行う)
   game-test-site:
@@ -256,7 +299,7 @@ jobs:
           after=$(du -sb "$RUNNER_TEMP/fukurou-artifacts" | cut -f1)
           echo "fukurou artifacts: $before bytes -> $after bytes"
 
-      - uses: morinoparty/fukurou/ui@d2834e454bd6541db83bb646465f3ef565b0675c # v2.2.1
+      - uses: morinoparty/fukurou/ui@5c6d193e67962d17d47b8e5920f6759e1bcebb02 # v3.0.1
         with:
           artifacts-dir: ${{ runner.temp }}/fukurou-artifacts
           # サーバーとクライアントのログは失敗を調べるときにだけ見るので、テストが失敗したときだけ含める

@@ -7,6 +7,8 @@
  * If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
  */
 
+import java.time.Duration
+
 plugins {
     java
     alias(libs.plugins.kotlin.jvm)
@@ -40,6 +42,59 @@ dependencies {
     testImplementation(libs.bundles.koin.test)
     testImplementation(libs.mockk)
     testImplementation(libs.mock.bukkit)
+}
+
+// in-game テスト (fukurou)。実際の Paper サーバーとバニラクライアントを動かすため、`build` には含めず CI で実行する。
+// fukurou はこのテストスイートの依存にだけ入れるので、プラグインの JAR や paper-libraries.txt には入らない
+testing {
+    suites {
+        register<JvmTestSuite>("gameTest") {
+            // fukurou v3 は JUnit 6 を前提にしている
+            useJUnitJupiter(libs.versions.junit)
+            dependencies {
+                implementation(libs.fukurou)
+                // JUnit 6 が suspend のテストメソッドを呼ぶには kotlinx-coroutines-core が要る
+                implementation(libs.kotlinx.coroutines.core)
+                runtimeOnly(libs.junit.platform.launcher)
+            }
+            targets.configureEach {
+                testTask.configure {
+                    description = "Runs the in-game tests with fukurou (needs Xvfb, xdotool, xmodmap and Mesa)"
+                    // CI は build-gradle ジョブの JAR を -Pfukurou.plugin.pluginname で渡す。無ければここで shadowJar を作る
+                    val prebuilt = providers.gradleProperty("fukurou.plugin.pluginname")
+                    if (!prebuilt.isPresent) dependsOn(tasks.shadowJar)
+                    val pluginJar =
+                        prebuilt.orElse(tasks.shadowJar.flatMap { it.archiveFile }.map { it.asFile.absolutePath })
+                    // -Pfukurou.* をすべてシステムプロパティとして渡す (minecraftVersion, paperChannel, acceptEula, outDir など)
+                    val forwarded = providers.gradlePropertiesPrefixedBy("fukurou.")
+                    jvmArgumentProviders.add(
+                        CommandLineArgumentProvider {
+                            forwarded.get().filterKeys { it != "fukurou.plugin.pluginname" }.map { (k, v) -> "-D$k=$v" } +
+                                "-Dfukurou.plugin.pluginname=${pluginJar.get()}"
+                        },
+                    )
+                    // 出力先と作業ディレクトリの既定値 (-Pfukurou.outDir / FUKUROU_OUT_DIR があればそちらが優先される)
+                    systemProperty("fukurou.outDir.default", layout.buildDirectory.dir("fukurou/out").get().asFile.absolutePath)
+                    systemProperty("fukurou.workDir.default", layout.buildDirectory.dir("fukurou/work").get().asFile.absolutePath)
+                    // サーバーのリースとメモリ予算は 1 つの JVM を前提にしている
+                    maxParallelForks = 1
+                    forkEvery = 0
+                    maxHeapSize = "512m"
+                    // 実機テストは入力が同じでも結果が変わり、バージョンなどは -P で渡るので、
+                    // UP-TO-DATE にもビルドキャッシュからの復元にもしない
+                    outputs.upToDateWhen { false }
+                    outputs.cacheIf { false }
+                    // CI の timeout-minutes (30) より短くし、強制終了の前に JUnit の XML と result.json を書き終える
+                    timeout.set(Duration.ofMinutes(25))
+                    testLogging {
+                        showStandardStreams = true
+                        events("passed", "skipped", "failed")
+                        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                    }
+                }
+            }
+        }
+    }
 }
 
 // JAR に同梱する依存。これ以外の runtimeClasspath の外部依存は PluginNameLoader が実行時に Paper に取得させる

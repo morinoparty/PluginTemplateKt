@@ -29,7 +29,7 @@ morinoparty の Minecraft プラグインテンプレートです。Paper / Velo
 ### テスト・品質管理
 
 - **JUnit** / **MockK** / **MockBukkit** / **koin-test** - ユニットテスト
-- **[fukurou](https://github.com/morinoparty/fukurou)** - 実際の Paper サーバーとクライアントで動かす in-game テスト (`game-test/`)
+- **[fukurou](https://github.com/morinoparty/fukurou)** - 実際の Paper サーバーとクライアントで動かす in-game テスト (`paper/src/gameTest/`)
 - **ktlint** / **detekt** / **Spotless** (ライセンスヘッダー) / **Dokka** (API ドキュメント)
 
 ### ドキュメントサイト (`docs/`)
