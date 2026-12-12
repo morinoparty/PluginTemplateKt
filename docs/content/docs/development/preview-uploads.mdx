@@ -20,6 +20,9 @@ R2 の料金はオブジェクトの書き込み (PutObject) と読み取り (He
 | `junit/` | JUnit の HTML レポート | Gradle のビルドが失敗したか、テストが失敗したとき |
 | `docs/` | ドキュメントサイトと Dokka の API ドキュメント | プルリクエストで `docs/` を変更したとき、または手動実行 (`workflow_dispatch`) のとき |
 
+Dokka の API ドキュメントの内容は Kotlin のソースから作られますが、ドキュメントサイトと一緒にビルドするため、`docs/` を変更していないプルリクエストではプレビューされません。
+KDoc の変更を確認したい場合は、ワークフローを手動実行するか、ローカルで `./gradlew dokkaGenerate` を実行してください。
+
 アップロードしなかったものは、PR コメントの表にリンクの代わりに理由 (`No changes in docs/`、`All passed`) が表示されます。
 テストの件数は PR コメントの「Test Summary」に常に表示されます。
 
