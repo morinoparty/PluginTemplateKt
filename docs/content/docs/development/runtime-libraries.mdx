@@ -37,6 +37,20 @@ io.insert-koin:koin-core-jvm:4.2.2
 
 Maven Central に存在しない依存や、リロケートが必要な依存を追加した場合は、`isBundled` に条件を追加してください。
 
+同梱する依存は、Shadow の `minimize()` でプラグインのコードから参照されないクラスを取り除いてから JAR に入れます (`common` / `api` モジュールはすべて残します)。
+`minimize()` はクラスの参照を静的にたどるため、同梱する依存のクラスを `Class.forName` などのリフレクションだけで読み込む場合は、実行時に `ClassNotFoundException` や `NoClassDefFoundError` になります。
+その場合は、`paper/build.gradle.kts` の `minimize` ブロックでその依存を対象外にしてください。
+
+```kotlin
+// paper/build.gradle.kts
+minimize {
+    exclude(project(":api"))
+    exclude(project(":common"))
+    // 例: cloud-annotations をすべて残す
+    exclude(dependency("org.incendo:cloud-annotations:.*"))
+}
+```
+
 ```kotlin
 // paper/build.gradle.kts
 fun isBundled(
@@ -62,3 +76,5 @@ Paper が参照する Maven Central のミラー (`maven-central.storage-downloa
 
 Velocity には Paper の `PluginLoader` に相当する仕組みがないため、Velocity 向けの JAR では従来どおり依存を同梱しています。
 ただし Kotlin 標準ライブラリ、kotlinx-coroutines、kotlinx-serialization は、サーバーに導入された Kotlin 言語プラグインなどから提供される前提で除外しています。
+実行時に使わない `org.jetbrains:annotations` と、cloud のアノテーションプロセッサーも除外しています。
+Velocity 向けの JAR は CI で起動を確認していないため、`minimize()` は使っていません。
