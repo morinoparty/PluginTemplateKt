@@ -11,10 +11,15 @@ package party.morino.pluginname.paper.commands
 
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import net.kyori.adventure.text.Component
-import org.incendo.cloud.paper.PaperCommandManager
+import org.incendo.cloud.CommandManager
 
+/**
+ * サンプルのコマンド (`/pluginname`)
+ *
+ * [CommandManager] で受け取るため、Brigadier を使うマネージャーでも Bukkit のコマンドマップを使うマネージャーでも同じように登録できる。
+ */
 class ExampleCommand(
-    private val commandManager: PaperCommandManager<CommandSourceStack>,
+    private val commandManager: CommandManager<CommandSourceStack>,
 ) {
     fun register() {
         val command = commandManager.commandBuilder("pluginname")

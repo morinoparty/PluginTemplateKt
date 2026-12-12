@@ -74,8 +74,8 @@ done
 
 ## 4. サンプルコードを確認する
 
-`ExampleCommand` (Paper / Velocity) は動作確認用のサンプルです。in-game テスト (`game-test/scenarios/hello.json`) がこのコマンドを使うため、最初のコマンドを実装するまでは残しておきます。
-先に削除する場合は、登録している箇所と in-game テストのシナリオも合わせて変更してください。
+`ExampleCommand` (Paper / Velocity) は動作確認用のサンプルです。in-game テスト (`paper/src/gameTest/` の `ExampleCommandTest`) がこのコマンドを使うため、最初のコマンドを実装するまでは残しておきます。
+先に削除する場合は、登録している箇所と in-game テストも合わせて変更してください。
 
 ## 5. 生成と検証
 

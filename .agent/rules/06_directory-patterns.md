@@ -7,9 +7,9 @@
 - velocity/src/main/kotlin/party/morino/pluginname/velocity/ にVelocityプラグインのコードを配置します。
 - api/src/main/kotlin/party/morino/pluginname/api/ にAPIのインターフェースを配置します。
 - data classはそれぞれのmodelに配置します。
-- game-test/ に fukurou の in-game テストを配置します。
-  - `game-test/fukurou.yml` - テストスイート (シナリオの場所と参加するプレイヤー)
-  - `game-test/scenarios/*.json` - 1 ファイルが 1 テスト。ファイル名がテスト id になる
+- paper/src/gameTest/kotlin/party/morino/pluginname/paper/gametest/ に fukurou の in-game テスト (Kotlin, JUnit 6) を配置します。
+  - `PluginNameServer.kt` - テストに使うサーバー (`GameServerExtension`)。参加するプレイヤーと導入するプラグイン
+  - `*Test.kt` - 1 つのテストメソッドが 1 テスト。メソッド名がテスト id になる
 - config/spotless/license-header.kt にライセンスヘッダーのテンプレートを配置します。
 - gradle/libs.versions.toml で依存ライブラリとプラグインのバージョンを管理します。
 

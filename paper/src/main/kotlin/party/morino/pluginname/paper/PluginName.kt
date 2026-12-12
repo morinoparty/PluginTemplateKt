@@ -14,17 +14,34 @@ import org.koin.core.context.GlobalContext
 import org.koin.core.context.GlobalContext.getOrNull
 import org.koin.dsl.module
 import party.morino.pluginname.common.PluginNameCommon
+import party.morino.pluginname.paper.commands.CommandManagerFactory
+import party.morino.pluginname.paper.commands.ExampleCommand
 
 open class PluginName : SuspendingJavaPlugin() {
 
     override suspend fun onEnableAsync() {
         setupKoin()
+        // コマンドマネージャーはプラグインの有効化中に作る必要があるため、最初の中断より前に登録する
+        registerCommands()
         PluginNameCommon.init()
         logger.info("${pluginMeta.name} v${pluginMeta.version} has been enabled!")
     }
 
     override suspend fun onDisableAsync() {
         logger.info("${pluginMeta.name} has been disabled!")
+    }
+
+    /**
+     * Cloud のコマンドマネージャーを作り、コマンドを登録する
+     */
+    private fun registerCommands() {
+        // テスト環境 (MockBukkit) では bootstrap が実行されず、コマンドマネージャーを作れないため登録を省略する
+        if (!PluginNameBootstrap.bootstrapped) {
+            logger.warning("Plugin was not bootstrapped. Skipping command registration.")
+            return
+        }
+        val commandManager = CommandManagerFactory.create(this)
+        ExampleCommand(commandManager).register()
     }
 
     /**
