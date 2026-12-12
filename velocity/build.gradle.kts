@@ -56,7 +56,13 @@ tasks {
             exclude(dependency("org.jetbrains.kotlinx:kotlinx-coroutines-jdk8:.*"))
             exclude(dependency("org.jetbrains.kotlinx:kotlinx-coroutines-bom:.*"))
             exclude(dependency("org.jetbrains.kotlinx:kotlinx-serialization-.*:.*"))
+            // @NotNull などのアノテーションは実行時に使わない
+            exclude(dependency("org.jetbrains:annotations:.*"))
         }
+        // cloud-annotations に含まれるコンパイル時のアノテーションプロセッサーは実行時に使わない
+        exclude("org/incendo/cloud/annotations/processing/**")
+        exclude("META-INF/services/javax.annotation.processing.Processor")
+        exclude("META-INF/gradle/incremental.annotation.processors")
     }
     test {
         useJUnitPlatform()
