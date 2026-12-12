@@ -7,6 +7,7 @@
         "game-test",
         "build-performance",
         "docs-site",
+        "preview-uploads",
         "orca-setup"
     ]
 }

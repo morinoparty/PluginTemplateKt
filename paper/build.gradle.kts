@@ -87,6 +87,16 @@ tasks {
         dependencies {
             exclude { !isBundled(it.moduleGroup, it.moduleVersion) }
         }
+        // 同梱する依存 (cloud のスナップショット版など) のうち、どこからも参照されないクラスを落として JAR を小さくする。
+        // 外部プラグインが使う api と、共通コードの common はすべて残す
+        minimize {
+            exclude(project(":api"))
+            exclude(project(":common"))
+        }
+        // cloud-annotations に含まれるコンパイル時のアノテーションプロセッサーは実行時に使わない
+        exclude("org/incendo/cloud/annotations/processing/**")
+        exclude("META-INF/services/javax.annotation.processing.Processor")
+        exclude("META-INF/gradle/incremental.annotation.processors")
     }
     test {
         useJUnitPlatform()
