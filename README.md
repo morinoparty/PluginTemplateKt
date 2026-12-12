@@ -164,9 +164,9 @@ Mermaid の図は、出力が大きいため標準では使えません。追加
 
 ## 実行時ライブラリ
 
-Paper 向けの JAR には Kotlin 標準ライブラリや Koin などの依存を同梱せず、`PluginNameLoader` がサーバー起動時に Maven Central のミラーから取得します (JAR は約 9MB → 約 1MB)。
+Paper 向けの JAR には Kotlin 標準ライブラリや Koin などの依存を同梱せず、`PluginNameLoader` がサーバー起動時に Maven Central のミラーから取得します (JAR は約 9MB → 約 15KB)。
 取得するライブラリの一覧 (`paper-libraries.txt`) はビルド時に `runtimeClasspath` から自動生成されます。
-`party.morino` のモジュールと `-SNAPSHOT` 版 (cloud など) のみ JAR に同梱します。条件は `paper/build.gradle.kts` の `isBundled` で変更できます。
+`party.morino` のモジュールと `-SNAPSHOT` 版のみ JAR に同梱します (cloud はリリース版のため実行時に取得します)。条件は `paper/build.gradle.kts` の `isBundled` で変更できます。
 
 ## GitHub Actions
 
