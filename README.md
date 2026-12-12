@@ -135,6 +135,7 @@ task docs:build   # pnpm install + pnpm build
 ドキュメントはサイトのルート (`BASE_PATH` 直下) に配置され、トップページがそのままドキュメントの最初のページになります。
 サブパスに配置する場合は `BASE_PATH` を指定してビルドします (例: `BASE_PATH=/PluginName/abc1234/docs pnpm build`)。
 Dokka の API ドキュメントは `./gradlew dokkaGenerate` で `docs/public/dokka` に出力され、ビルド時に `docs/out/dokka` にコピーされます。
+Mermaid の図は、出力が大きいため標準では使えません。追加する手順は docs の「Docs Site」ページ (`docs/content/docs/development/docs-site.mdx`) の「Mermaid の図を使う」を参照してください。
 
 ## Task コマンド一覧
 
