@@ -48,7 +48,8 @@ function Content({ path }: { path: string }) {
         <DocsPage toc={toc} tableOfContent={{ style: "clerk" }}>
             <DocsTitle>{page.title}</DocsTitle>
             <DocsDescription>{page.description}</DocsDescription>
-            <PageActions path={path} title={page.title} />
+            {/* fumadocs-mdx 16 から title は省略可能になったため、無いときはパスで代用する */}
+            <PageActions path={path} title={page.title ?? path} />
             <DocsBody>
                 <MDX components={useMDXComponents()} />
             </DocsBody>
