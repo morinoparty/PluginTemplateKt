@@ -11,10 +11,15 @@ updates:
       interval: "weekly"
 
   # ワークフローで SHA 固定しているアクション (setup-vp、setup-rclone など)
+  # 更新は moripa-morinoco App のトークンで自動マージされるので、毎日確認して 1 つの PR にまとめる
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
 
   # docs/ (pnpm)。vite / vite-plus は docs/pnpm-workspace.yaml の catalog で管理している
   # 更新時は同じファイルの minimumReleaseAgeExclude の版番号も合わせて更新すること
