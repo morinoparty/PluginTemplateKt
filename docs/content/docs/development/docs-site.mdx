@@ -128,3 +128,5 @@ BASE_PATH=/PluginName/abc1234/docs pnpm build
 | `llms.txt` / `llms-full.txt` | LLM 向けのページ一覧と全文 |
 | `404.html` | 存在しない URL で GitHub Pages が返すページ (`src/routes/404.tsx`) |
 | `dokka/` | Dokka の API ドキュメント (`./gradlew dokkaGenerate` で `public/dokka` に生成した場合) |
+
+`404.html` は存在しない URL のまま開かれるため、ブラウザではその URL を `/404` ルートとして解釈します (`src/router.tsx` の `rewrite`)。こうしないとドキュメントのページのルートに一致してしまい、プリレンダーした HTML と食い違ってハイドレーションに失敗します。
