@@ -62,6 +62,7 @@ done
   - `gitConfig` の `user` と `repo` を `REPO` に合わせる
   - Modrinth の URL がある場合は、`modrinthUrl` に設定する。ない場合は `undefined` のままにする (リンクは表示されない)
 - `docs/src/routes/__root.tsx`: `description` を説明にする
+- `docs/public/favicon.ico` と `docs/public/apple-touch-icon.png`: 既定は morinoparty のロゴ。プラグインのロゴがある場合は差し替える (favicon.ico は 16/32/48 px、apple-touch-icon.png は 180 px で背景を不透明にする)
 - `velocity/build.gradle.kts`: `velocityPluginJson` の `description` と `authors` を書き換える
 - `config/spotless/license-header.kt`: 作者を書き換え、`./gradlew spotlessApply` でヘッダーを付け直す
 - `.agent/rules/01_about-projects.md`: 「このアプリケーションの概要」に説明を反映する
