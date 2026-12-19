@@ -30,17 +30,23 @@ CI (`check_pull_request.yml` の `docs` ジョブ) でも `pnpm check:ci` と `p
 | パス | 役割 |
 |------|------|
 | `content/docs/` | ドキュメント本文 (MDX) とサイドバーの構成 (`meta.json`) |
-| `src/routes/` | TanStack Start のルート (ドキュメントページ、検索インデックス、`llms.txt` など) |
+| `src/routes/` | TanStack Start のルート (ドキュメントページ、検索インデックス、ページの索引 (`api/docs.json`)、`llms.txt` など) |
 | `src/lib/shared.ts` | サイト名、GitHub リポジトリ、Modrinth の URL (任意。未設定ならリンクを表示しない) |
-| `src/lib/search.ts` | 検索の条件 (一致のさせ方と、除外する助詞) |
+| `src/lib/docs-index.ts` | ページツリーとスラッグ→ページの索引を組み立て、`api/docs.json` として書き出す |
+| `src/lib/search.ts` | 検索の条件 (一致のさせ方と、除外する助詞) と、`useStaticSearch()` を使う検索フック |
 | `src/lib/translations.ts` | fumadocs-ui の文言の日本語訳 |
 | `src/lib/source.ts` | Fumadocs のソースの定義と、サイドバーで使うアイコンの対応表 |
+| `src/lib/layout.shared.tsx` | ヘッダーのサイト名、リンク、テーマ切り替えの設定 |
 | `src/styles/` | Tailwind CSS (fumadocs-ui) と Chlorophyll のデザイントークンの CSS |
 | `vite.config.ts` | Vite+ の設定 (プラグイン、プリレンダー、フォーマット、リント) |
-| `pnpm-workspace.yaml` | Vite+ のバージョン (catalog) と pnpm の設定 |
+| `pnpm-workspace.yaml` | Vite+ のバージョン (catalog) と pnpm の設定 (`minimumReleaseAge: 4320`、Vite+ は `minimumReleaseAgeExclude` で除外) |
 | `panda.config.ts` | Chlorophyll のプリセットからデザイントークンを生成する Panda CSS の設定 |
 | `source.config.ts` | すべての MDX に共通する remark プラグインの設定 |
 | `public/` | そのまま出力される静的ファイル (Dokka の出力先 `dokka/`。git には含めない) |
+
+`pnpm-workspace.yaml` の `minimumReleaseAge: 4320` は、公開から 3 日 (4320 分) 未満の版を推移的依存も含めて lockfile に入れない設定です。
+Dependabot も同じ 3 日の条件で依存を解決するため、より新しい版が lockfile にあると docs の Dependabot 更新が失敗します。
+公開直後の Vite+ だけは `minimumReleaseAgeExclude` で除外しています。
 
 `src/routeTree.gen.ts` はルートから自動生成されるファイルです。手で編集しないでください。
 
@@ -76,7 +82,7 @@ const icons = { Hammer, Rocket };
 
 ## 検索
 
-検索は、ビルド時に書き出したインデックスを使ってブラウザ内で行います。検索語から「の」「を」などの助詞を除き、次の順に検索して、最初に見つかった結果を表示します。
+検索は、ビルド時に書き出した `api/search.json` をブラウザ内で読み込み、fumadocs 17 の `useStaticSearch()` を使って行います。検索語から「の」「を」などの助詞を除き、次の順に検索して、最初に見つかった結果を表示します。
 
 1. すべての語を含むもの
 2. いずれかの語を含むもの
@@ -101,6 +107,7 @@ AI サービスは `llms-full.txt` をインターネット経由で読み込む
 `panda.config.ts` で Chlorophyll の Panda CSS プリセットからトークンだけを取り出し、CSS 変数 (`--mpc-colors-mori-*` など) として出力しています。
 コンポーネントは fumadocs-ui のものを使い、色をこれらの CSS 変数で上書きしています。ダークモードは提供せず、ライトテーマ固定です。
 サイドバーやヘッダーのボタンの大きさ・配置、選択中のページの色は、[MineAuth のドキュメント](https://mineauth.plugin.morino.party/) にそろえて `src/styles/app.css` で上書きしています。
+fumadocs 17 ではサイドバーのページ一覧が Base UI の ScrollArea になり、そのスクロール領域を指す `[data-id$="-viewport"]` を前提にセレクタを書いています。コードブロックのハイライトは Highlights に変わりましたが、コードブロックの要素は `figure.shiki` のままです。
 
 ## 公開先と BASE_PATH
 
@@ -125,6 +132,7 @@ BASE_PATH=/PluginName/abc1234/docs pnpm build
 | `index.html` | ドキュメントのトップページ (`content/docs/index.mdx`) |
 | `**/index.html` | 各ドキュメントページ (例: `introduction/getting-started/index.html`) |
 | `api/search.json` | 検索インデックス (検索はブラウザ内で行う) |
+| `api/docs.json` | ページツリーとページの索引 (ブラウザでのページ遷移でサイドバーを描画する。`src/lib/docs-index.ts` がプリレンダー時に組み立てる) |
 | `llms.txt` / `llms-full.txt` | LLM 向けのページ一覧と全文 |
 | `404.html` | 存在しない URL で GitHub Pages が返すページ (`src/routes/404.tsx`) |
 | `dokka/` | Dokka の API ドキュメント (`./gradlew dokkaGenerate` で `public/dokka` に生成した場合) |
